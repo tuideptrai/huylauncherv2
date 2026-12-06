@@ -2,29 +2,46 @@ name: Build HUYLAUNCHER APK
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: huylauncher-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-22.04
+    timeout-minutes: 90
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 0
 
       - name: Fetch native source dependencies
         shell: bash
         run: |
           set -euo pipefail
+
           rm -rf glfw mojoexec sdl NoBlocklist
+
           git clone --depth 1 https://github.com/MojoLauncher/glfw.git glfw
           git clone --depth 1 https://github.com/MojoLauncher/mojoexec.git mojoexec
           git clone --depth 1 https://github.com/MojoLauncher/MojoSDL.git sdl
           git clone --depth 1 https://github.com/MojoLauncher/NoBlocklist.git NoBlocklist
+
+          test -f glfw/CMakeLists.txt
+          test -f mojoexec/CMakeLists.txt
+          test -f sdl/CMakeLists.txt
+          test -d NoBlocklist
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -32,21 +49,52 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Explicitly override setup-android's default package list.
+      # The old "tools" SDK package is obsolete and causes sdkmanager failure.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK, NDK and CMake
+        shell: bash
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager \
+          set -euo pipefail
+
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          test -x "$SDKMANAGER"
+
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+
+          "$SDKMANAGER" --install \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0" \
             "ndk;29.0.14206865" \
             "cmake;3.22.1"
 
-      - name: Create temporary debug signing key
+      - name: Verify Android build tools
+        shell: bash
         run: |
+          set -euo pipefail
+          test -d "${ANDROID_HOME}/platforms/android-36"
+          test -d "${ANDROID_HOME}/build-tools/36.0.0"
+          test -d "${ANDROID_HOME}/ndk/29.0.14206865"
+          test -d "${ANDROID_HOME}/cmake/3.22.1"
+          java -version
+          "${ANDROID_HOME}/build-tools/36.0.0/aapt" version
+
+      - name: Create temporary debug signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app_mojo
           keytool -genkeypair -v \
             -keystore app_mojo/debug.keystore \
             -storepass android \
@@ -55,22 +103,38 @@ jobs:
             -dname "CN=HUYLAUNCHER Debug,O=HUYLAUNCHER,C=VN" \
             -keyalg RSA -keysize 2048 -validity 10000
 
-      - name: Build HUYLAUNCHER debug APK
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build HUYLAUNCHER full debug APK
         env:
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: |
-          chmod +x ./gradlew
-          ./gradlew :app_mojo:assembleFullDebug --no-daemon --stacktrace
+          ./gradlew :app_mojo:assembleFullDebug \
+            --no-daemon \
+            --stacktrace \
+            --warning-mode all
 
-      - name: Prepare APK artifact
+      - name: Locate and verify APK
         shell: bash
         run: |
           set -euo pipefail
-          APK="$(find app_mojo/build/outputs/apk/full/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
-          test -n "$APK"
+
+          APK="$(find app_mojo/build/outputs/apk/full/debug \
+            -maxdepth 1 -type f -name '*.apk' -print -quit)"
+
+          if [ -z "$APK" ]; then
+            echo "::error::Gradle completed but no fullDebug APK was found."
+            find app_mojo/build/outputs/apk -maxdepth 5 -type f -print || true
+            exit 1
+          fi
+
           mkdir -p out
           cp "$APK" out/HUYLAUNCHER.apk
+
+          test -s out/HUYLAUNCHER.apk
           ls -lh out/HUYLAUNCHER.apk
+          sha256sum out/HUYLAUNCHER.apk
 
       - name: Upload HUYLAUNCHER APK
         uses: actions/upload-artifact@v4
