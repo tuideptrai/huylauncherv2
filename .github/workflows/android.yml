@@ -1,0 +1,81 @@
+name: Build HUYLAUNCHER APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Fetch native source dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf glfw mojoexec sdl NoBlocklist
+          git clone --depth 1 https://github.com/MojoLauncher/glfw.git glfw
+          git clone --depth 1 https://github.com/MojoLauncher/mojoexec.git mojoexec
+          git clone --depth 1 https://github.com/MojoLauncher/MojoSDL.git sdl
+          git clone --depth 1 https://github.com/MojoLauncher/NoBlocklist.git NoBlocklist
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK, NDK and CMake
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;29.0.14206865" \
+            "cmake;3.22.1"
+
+      - name: Create temporary debug signing key
+        run: |
+          keytool -genkeypair -v \
+            -keystore app_mojo/debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=HUYLAUNCHER Debug,O=HUYLAUNCHER,C=VN" \
+            -keyalg RSA -keysize 2048 -validity 10000
+
+      - name: Build HUYLAUNCHER debug APK
+        env:
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app_mojo:assembleFullDebug --no-daemon --stacktrace
+
+      - name: Prepare APK artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find app_mojo/build/outputs/apk/full/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          mkdir -p out
+          cp "$APK" out/HUYLAUNCHER.apk
+          ls -lh out/HUYLAUNCHER.apk
+
+      - name: Upload HUYLAUNCHER APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HUYLAUNCHER-APK
+          path: out/HUYLAUNCHER.apk
+          if-no-files-found: error
+          retention-days: 14
