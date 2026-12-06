@@ -1,28 +1,26 @@
 name: Build HUYLAUNCHER APK
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Build HUYLAUNCHER
     runs-on: ubuntu-22.04
-    timeout-minutes: 90
+    timeout-minutes: 120
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: false
-          fetch-depth: 0
 
-      - name: Setup JDK 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -33,7 +31,7 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install Android components
+      - name: Install SDK and NDK
         run: |
           yes | sdkmanager --licenses
           sdkmanager --install \
@@ -41,8 +39,24 @@ jobs:
             "build-tools;34.0.0" \
             "ndk;25.2.9519653"
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Fix Gradle configuration
+        run: |
+          if [ -f settings.gradle.kts ] && [ -f settings.gradle ]; then
+            rm settings.gradle
+          fi
+          if [ -f build.gradle ] && [ ! -s build.gradle ]; then
+            rm build.gradle
+          fi
+
+      - name: Configure HUYLAUNCHER
+        run: |
+          sed -i 's/launcher_name=.*/launcher_name=HUYLAUNCHER/' \
+            ZalithLauncher/gradle.properties
+          sed -i 's/launcher_app_name=.*/launcher_app_name=HUYLAUNCHER/' \
+            ZalithLauncher/gradle.properties
+          sed -i \
+            's/applicationId = nameId/applicationId = "vn.huy.huylauncher"/' \
+            ZalithLauncher/build.gradle.kts
 
       - name: Ensure debug keystore
         run: |
@@ -56,8 +70,6 @@ jobs:
               -keysize 2048 \
               -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
-          else
-            echo "Using existing debug.keystore"
           fi
 
       - name: Build LWJGL
@@ -65,7 +77,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :jre_lwjgl3glfw:build --no-daemon
 
-      - name: Build HUYLAUNCHER
+      - name: Build APK
         run: |
           ./gradlew :ZalithLauncher:assembleDebug \
             -Darch=all \
@@ -78,4 +90,4 @@ jobs:
           name: HUYLAUNCHER-APK
           path: ZalithLauncher/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30

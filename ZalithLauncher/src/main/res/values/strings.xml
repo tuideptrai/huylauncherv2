@@ -693,4 +693,22 @@
     <!-- Sponsorship Related -->
     <string name="request_sponsorship_title">Support My Development</string>
     <string name="request_sponsorship_message">Most of the content in this software is developed and maintained by me alone. If you find this software helpful and are in a position to do so, I hope you will consider sponsoring me to give me more motivation to continue developing and improving it. Thank you for your support!</string>
+
+    <!-- HUYLAUNCHER additions -->
+    <string name="huy_ready">Ready to play?</string>
+    <string name="huy_greeting_morning">Good morning</string>
+    <string name="huy_greeting_afternoon">Good afternoon</string>
+    <string name="huy_greeting_evening">Good evening</string>
+    <string name="huy_greeting_night">Late night session?</string>
+    <string name="huy_tip_format">💡 %1$s\n(tap for another tip)</string>
+    <string name="huy_stats_format">🎮 Games launched: %1$d\n🕒 Last launch: %2$s</string>
+    <string name="huy_stats_never">never</string>
+    <string-array name="huy_tips">
+        <item>Press and hold \"Execute .jar file\" to run a jar with custom arguments.</item>
+        <item>Give the game more RAM in Settings if it crashes with big modpacks.</item>
+        <item>Use the version manager (gear icon) to open mods, saves and resource packs quickly.</item>
+        <item>Create separate versions for modded and vanilla play to avoid conflicts.</item>
+        <item>Share log files from the home screen when asking for help with a crash.</item>
+        <item>Custom control layouts let you place buttons exactly where your thumbs are.</item>
+    </string-array>
 </resources>

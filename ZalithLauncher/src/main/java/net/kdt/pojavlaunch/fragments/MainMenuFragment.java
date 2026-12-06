@@ -2,6 +2,8 @@ package net.kdt.pojavlaunch.fragments;
 
 import static com.movtery.zalithlauncher.event.single.RefreshVersionsEvent.MODE.END;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -42,10 +44,19 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.text.DateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Random;
+
 public class MainMenuFragment extends FragmentWithAnim {
     public static final String TAG = "MainMenuFragment";
     private FragmentLauncherBinding binding;
     private AccountViewWrapper accountViewWrapper;
+    private static final String HUY_PREFS = "huylauncher_stats";
+    private static final String KEY_LAUNCH_COUNT = "launch_count";
+    private static final String KEY_LAST_LAUNCH = "last_launch";
+    private final Random huyRandom = new Random();
 
     public MainMenuFragment() {
         super(R.layout.fragment_launcher);
@@ -95,12 +106,62 @@ public class MainMenuFragment extends FragmentWithAnim {
             }
         });
 
-        binding.playButton.setOnClickListener(v -> EventBus.getDefault().post(new LaunchGameEvent()));
+        binding.playButton.setOnClickListener(v -> {
+            recordLaunch();
+            EventBus.getDefault().post(new LaunchGameEvent());
+        });
+
+        // AnimButton resets its background in init, so apply the HUY gradient here
+        binding.playButton.setBackgroundResource(R.drawable.huy_gradient_button);
+
+        setupGreeting();
+        showRandomTip();
+        binding.huyTip.setOnClickListener(v -> showRandomTip());
+        refreshStats();
 
         binding.versionName.setSelected(true);
         binding.versionInfo.setSelected(true);
 
         refreshCurrentVersion();
+    }
+
+    private SharedPreferences huyPrefs() {
+        return requireContext().getSharedPreferences(HUY_PREFS, Context.MODE_PRIVATE);
+    }
+
+    private void setupGreeting() {
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        int res;
+        if (hour >= 5 && hour < 12) res = R.string.huy_greeting_morning;
+        else if (hour >= 12 && hour < 18) res = R.string.huy_greeting_afternoon;
+        else if (hour >= 18 && hour < 23) res = R.string.huy_greeting_evening;
+        else res = R.string.huy_greeting_night;
+        binding.huyGreeting.setText(res);
+    }
+
+    private void showRandomTip() {
+        String[] tips = getResources().getStringArray(R.array.huy_tips);
+        if (tips.length == 0) return;
+        binding.huyTip.setText(getString(R.string.huy_tip_format, tips[huyRandom.nextInt(tips.length)]));
+    }
+
+    private void recordLaunch() {
+        SharedPreferences prefs = huyPrefs();
+        prefs.edit()
+                .putInt(KEY_LAUNCH_COUNT, prefs.getInt(KEY_LAUNCH_COUNT, 0) + 1)
+                .putLong(KEY_LAST_LAUNCH, System.currentTimeMillis())
+                .apply();
+        refreshStats();
+    }
+
+    private void refreshStats() {
+        SharedPreferences prefs = huyPrefs();
+        int count = prefs.getInt(KEY_LAUNCH_COUNT, 0);
+        long last = prefs.getLong(KEY_LAST_LAUNCH, 0L);
+        String lastText = last == 0L
+                ? getString(R.string.huy_stats_never)
+                : DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(last));
+        binding.huyStats.setText(getString(R.string.huy_stats_format, count, lastText));
     }
 
     private void refreshCurrentVersion() {

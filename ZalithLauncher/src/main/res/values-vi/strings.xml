@@ -687,4 +687,22 @@
     <!-- Sponsorship Related -->
     <string name="request_sponsorship_title">Hỗ trợ phát triển của tôi</string>
     <string name="request_sponsorship_message">Phần lớn nội dung của phần mềm này do một mình tôi phát triển và bảo trì. Nếu bạn thấy phần mềm này hữu ích và có điều kiện, mong bạn xem xét tài trợ cho tôi, để tôi có thêm động lực tiếp tục phát triển và cải tiến, cảm ơn sự ủng hộ của bạn!</string>
+
+    <!-- HUYLAUNCHER additions -->
+    <string name="huy_ready">Sẵn sàng chơi chưa?</string>
+    <string name="huy_greeting_morning">Chào buổi sáng</string>
+    <string name="huy_greeting_afternoon">Chào buổi chiều</string>
+    <string name="huy_greeting_evening">Chào buổi tối</string>
+    <string name="huy_greeting_night">Khuya rồi, vẫn chơi à?</string>
+    <string name="huy_tip_format">💡 %1$s\n(chạm để xem mẹo khác)</string>
+    <string name="huy_stats_format">🎮 Số lần mở game: %1$d\n🕒 Lần chơi gần nhất: %2$s</string>
+    <string name="huy_stats_never">chưa có</string>
+    <string-array name="huy_tips">
+        <item>Nhấn giữ \"Thực thi tệp .jar\" để chạy jar với tham số tùy chỉnh.</item>
+        <item>Tăng RAM cho game trong Cài đặt nếu bị crash khi chơi modpack lớn.</item>
+        <item>Dùng trình quản lý phiên bản (biểu tượng bánh răng) để mở nhanh mods, thế giới và resource pack.</item>
+        <item>Tạo phiên bản riêng cho bản mod và bản thuần để tránh xung đột.</item>
+        <item>Chia sẻ file log ngay ở màn hình chính khi cần nhờ giúp sửa lỗi crash.</item>
+        <item>Bố cục điều khiển tùy chỉnh cho phép đặt nút đúng chỗ ngón tay bạn.</item>
+    </string-array>
 </resources>

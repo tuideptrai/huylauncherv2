@@ -69,7 +69,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "vn.huy.huylauncher"
+        applicationId = nameId
         minSdk = 26
         targetSdk = 34
         versionCode = launcherVersionCode
