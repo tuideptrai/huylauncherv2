@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HUYLAUNCHER theme: Dark (Midnight Neon) -->
+<resources>
+    <color name="black_or_white">#FFFFFF</color>
+
+    <color name="huy_primary">#8B6DFF</color>
+    <color name="huy_primary_dark">#6D4AFF</color>
+    <color name="huy_accent">#22D3EE</color>
+    <color name="huy_gradient_start">#7C5CFF</color>
+    <color name="huy_gradient_end">#22D3EE</color>
+
+    <color name="background_app">#0B0A1A</color>
+    <color name="background_app_error">#2A0F17</color>
+    <color name="background_overlay">#1A1833</color>
+    <color name="background_status_bar">#0B0A1A</color>
+    <color name="background_menu_top">#12112A</color>
+    <color name="background_menu_top_error">#B3262E</color>
+    <color name="background_menu_element">#8B6DFF</color>
+    <color name="background_ripple_effect">#A892FF</color>
+
+    <color name="button_background">#27244A</color>
+    <color name="button_background_selected">#3A3670</color>
+    <color name="dialog_background">#16142E</color>
+
+    <color name="menu_bar">#1E1C3D</color>
+    <color name="menu_overlay">#F2100F26</color>
+    <color name="menu_progress">#22D3EE</color>
+
+    <color name="background_item">#F21B1936</color>
+    <color name="background_item_selected">#F22C2860</color>
+    <color name="background_item_disabled">#F23A1822</color>
+    <color name="background_sponsor_intermediate">#80B7791F</color>
+    <color name="background_sponsor_advanced">#80B8431F</color>
+
+    <color name="edit_box_fill">#262346</color>
+    <color name="edit_box_fill_selected">#35316A</color>
+
+    <color name="mod_category_fill">#8035316A</color>
+    <color name="text_background_fill">#B3262346</color>
+
+    <color name="settings_category">#22D3EE</color>
+
+    <color name="icon_color">#FFFFFF</color>
+
+    <color name="primary_text">#F1EFFF</color>
+</resources>
