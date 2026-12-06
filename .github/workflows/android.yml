@@ -43,14 +43,26 @@ jobs:
           test -f sdl/CMakeLists.txt
           test -d NoBlocklist
 
+          # Gradle uses the dependency projects at repository root.
+          # CMakeLists.txt is inside app_mojo/src/main/jni and expects
+          # these native source directories beside itself.
+          JNI_DIR="app_mojo/src/main/jni"
+          mkdir -p "$JNI_DIR"
+          rm -rf "$JNI_DIR/mojoexec" "$JNI_DIR/glfw" "$JNI_DIR/sdl"
+          ln -s ../../../../mojoexec "$JNI_DIR/mojoexec"
+          ln -s ../../../../glfw "$JNI_DIR/glfw"
+          ln -s ../../../../sdl "$JNI_DIR/sdl"
+
+          test -f "$JNI_DIR/mojoexec/CMakeLists.txt"
+          test -f "$JNI_DIR/glfw/CMakeLists.txt"
+          test -f "$JNI_DIR/sdl/CMakeLists.txt"
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      # Explicitly override setup-android's default package list.
-      # The old "tools" SDK package is obsolete and causes sdkmanager failure.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -60,18 +72,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           echo "ANDROID_HOME=${ANDROID_HOME}"
           echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-
           SDKMANAGER="$(command -v sdkmanager || true)"
           if [ -z "$SDKMANAGER" ]; then
             SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           fi
           test -x "$SDKMANAGER"
-
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-
           "$SDKMANAGER" --install \
             "platform-tools" \
             "platforms;android-36" \
@@ -119,19 +127,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           APK="$(find app_mojo/build/outputs/apk/full/debug \
             -maxdepth 1 -type f -name '*.apk' -print -quit)"
-
           if [ -z "$APK" ]; then
             echo "::error::Gradle completed but no fullDebug APK was found."
             find app_mojo/build/outputs/apk -maxdepth 5 -type f -print || true
             exit 1
           fi
-
           mkdir -p out
           cp "$APK" out/HUYLAUNCHER.apk
-
           test -s out/HUYLAUNCHER.apk
           ls -lh out/HUYLAUNCHER.apk
           sha256sum out/HUYLAUNCHER.apk
