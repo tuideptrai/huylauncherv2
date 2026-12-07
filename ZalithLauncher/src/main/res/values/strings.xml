@@ -711,4 +711,12 @@
         <item>Share log files from the home screen when asking for help with a crash.</item>
         <item>Custom control layouts let you place buttons exactly where your thumbs are.</item>
     </string-array>
+
+    <string name="huy_nav_home">Home</string>
+    <string name="huy_quick_play">Quick Play</string>
+    <string name="huy_for_you">For you</string>
+    <string name="huy_whats_new">What\'s new</string>
+    <string name="huy_news_body">• Brand-new dashboard UI\n• Daily tips and greetings\n• Play stats\n• RAM slider on the home screen\n• Light / dark themes\n\nAlpha build – feedback welcome!</string>
+    <string name="huy_ram_format">RAM  %1$d MB / %2$d MB</string>
+    <string name="huy_footer_format">HUYLAUNCHER %1$s  •  Alpha</string>
 </resources>

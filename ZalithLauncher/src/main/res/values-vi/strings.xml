@@ -705,4 +705,12 @@
         <item>Chia sẻ file log ngay ở màn hình chính khi cần nhờ giúp sửa lỗi crash.</item>
         <item>Bố cục điều khiển tùy chỉnh cho phép đặt nút đúng chỗ ngón tay bạn.</item>
     </string-array>
+
+    <string name="huy_nav_home">Trang chủ</string>
+    <string name="huy_quick_play">Chơi nhanh</string>
+    <string name="huy_for_you">Dành cho bạn</string>
+    <string name="huy_whats_new">Có gì mới</string>
+    <string name="huy_news_body">• Giao diện dashboard hoàn toàn mới\n• Lời chào và mẹo mỗi ngày\n• Thống kê lượt chơi\n• Thanh chỉnh RAM ngay màn hình chính\n• Giao diện sáng / tối\n\nBản Alpha – rất mong nhận góp ý!</string>
+    <string name="huy_ram_format">RAM  %1$d MB / %2$d MB</string>
+    <string name="huy_footer_format">HUYLAUNCHER %1$s  •  Alpha</string>
 </resources>

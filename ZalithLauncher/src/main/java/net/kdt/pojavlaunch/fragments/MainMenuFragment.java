@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.SeekBar;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -17,7 +18,9 @@ import com.movtery.anim.AnimPlayer;
 import com.movtery.anim.animations.Animations;
 import com.movtery.zalithlauncher.InfoCenter;
 import com.movtery.zalithlauncher.R;
+import com.movtery.zalithlauncher.BuildConfig;
 import com.movtery.zalithlauncher.databinding.FragmentLauncherBinding;
+import com.movtery.zalithlauncher.setting.AllSettings;
 import com.movtery.zalithlauncher.event.single.AccountUpdateEvent;
 import com.movtery.zalithlauncher.event.single.LaunchGameEvent;
 import com.movtery.zalithlauncher.event.single.RefreshVersionsEvent;
@@ -118,6 +121,8 @@ public class MainMenuFragment extends FragmentWithAnim {
         showRandomTip();
         binding.huyTip.setOnClickListener(v -> showRandomTip());
         refreshStats();
+        setupRamSlider();
+        binding.huyFooter.setText(getString(R.string.huy_footer_format, BuildConfig.VERSION_NAME));
 
         binding.versionName.setSelected(true);
         binding.versionInfo.setSelected(true);
@@ -137,6 +142,32 @@ public class MainMenuFragment extends FragmentWithAnim {
         else if (hour >= 18 && hour < 23) res = R.string.huy_greeting_evening;
         else res = R.string.huy_greeting_night;
         binding.huyGreeting.setText(res);
+    }
+
+    private void setupRamSlider() {
+        final int deviceRam = Tools.getTotalDeviceMemory(requireContext());
+        final int maxRam = Math.max(512, deviceRam - (deviceRam < 3064 ? 800 : 1024));
+        final int minRam = 256;
+        int current = AllSettings.getRamAllocation().getValue().getValue();
+        binding.huyRamSeek.setMax(maxRam);
+        binding.huyRamSeek.setProgress(Math.min(current, maxRam));
+        binding.huyRamLabel.setText(getString(R.string.huy_ram_format, Math.min(current, maxRam), maxRam));
+        binding.huyRamSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int value = Math.max(minRam, progress);
+                binding.huyRamLabel.setText(getString(R.string.huy_ram_format, value, maxRam));
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                int value = Math.max(minRam, seekBar.getProgress());
+                AllSettings.getRamAllocation().getValue().put(value).save();
+            }
+        });
     }
 
     private void showRandomTip() {
