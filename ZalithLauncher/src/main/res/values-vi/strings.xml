@@ -710,7 +710,16 @@
     <string name="huy_quick_play">Chơi nhanh</string>
     <string name="huy_for_you">Dành cho bạn</string>
     <string name="huy_whats_new">Có gì mới</string>
-    <string name="huy_news_body">• Giao diện dashboard hoàn toàn mới\n• Lời chào và mẹo mỗi ngày\n• Thống kê lượt chơi\n• Thanh chỉnh RAM ngay màn hình chính\n• Giao diện sáng / tối\n\nBản Alpha – rất mong nhận góp ý!</string>
+    <string name="huy_news_body">• Giao diện dashboard hoàn toàn mới\n• Lời chào và mẹo mỗi ngày\n• Thống kê lượt chơi\n• Thanh chỉnh RAM ngay màn hình chính\n• Giao diện sáng / tối\n\nBản Beta – rất mong nhận góp ý!</string>
     <string name="huy_ram_format">RAM  %1$d MB / %2$d MB</string>
-    <string name="huy_footer_format">HUYLAUNCHER %1$s  •  Alpha</string>
+    <string name="huy_footer_format">HUYLAUNCHER %1$s  •  Beta</string>
+
+    <string name="huy_nav_mods">Quản lý mod</string>
+    <string name="huy_update_title">Đã có phiên bản mới</string>
+    <string name="huy_update_message">HUYLAUNCHER %1$s đã ra mắt (bạn đang dùng %2$s).\n\nHãy cập nhật để có tính năng mới và bản sửa lỗi mới nhất.</string>
+    <string name="huy_update_now">Cập nhật ngay</string>
+    <string name="huy_update_later">Để sau</string>
+    <string name="huy_update_banner_format">⬆ Có phiên bản mới %1$s – chạm để cập nhật</string>
+    <string name="huy_update_latest">Bạn đang dùng phiên bản mới nhất.</string>
+    <string name="huy_update_failed">Hiện chưa kiểm tra được cập nhật.</string>
 </resources>

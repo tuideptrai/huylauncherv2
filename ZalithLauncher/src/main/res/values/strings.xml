@@ -716,7 +716,16 @@
     <string name="huy_quick_play">Quick Play</string>
     <string name="huy_for_you">For you</string>
     <string name="huy_whats_new">What\'s new</string>
-    <string name="huy_news_body">• Brand-new dashboard UI\n• Daily tips and greetings\n• Play stats\n• RAM slider on the home screen\n• Light / dark themes\n\nAlpha build – feedback welcome!</string>
+    <string name="huy_news_body">• Brand-new dashboard UI\n• Daily tips and greetings\n• Play stats\n• RAM slider on the home screen\n• Light / dark themes\n\nBeta build – feedback welcome!</string>
     <string name="huy_ram_format">RAM  %1$d MB / %2$d MB</string>
-    <string name="huy_footer_format">HUYLAUNCHER %1$s  •  Alpha</string>
+    <string name="huy_footer_format">HUYLAUNCHER %1$s  •  Beta</string>
+
+    <string name="huy_nav_mods">Mod Manager</string>
+    <string name="huy_update_title">New version available</string>
+    <string name="huy_update_message">HUYLAUNCHER %1$s is out (you are on %2$s).\n\nPlease update to get the latest features and fixes.</string>
+    <string name="huy_update_now">Update now</string>
+    <string name="huy_update_later">Later</string>
+    <string name="huy_update_banner_format">⬆ New version %1$s available – tap to update</string>
+    <string name="huy_update_latest">You are on the latest version.</string>
+    <string name="huy_update_failed">Could not check for updates right now.</string>
 </resources>

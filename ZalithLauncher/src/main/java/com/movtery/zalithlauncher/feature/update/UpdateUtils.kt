@@ -38,8 +38,17 @@ class UpdateUtils {
          * 启动软件的更新检测是5分钟的冷却，避免频繁检测导致Github限制访问
          * @param force 强制检测（用于设置内更新检测）
          */
+        /**
+         * HUYLAUNCHER: updates are announced from this project's own GitHub releases
+         * (see [HuyUpdateChecker]); the upstream Zalith update channel is no longer used.
+         */
         @JvmStatic
         fun checkDownloadedPackage(context: Context, force: Boolean, ignore: Boolean) {
+            HuyUpdateChecker.check(context, force)
+        }
+
+        @Suppress("unused")
+        private fun checkDownloadedPackageLegacy(context: Context, force: Boolean, ignore: Boolean) {
             if (force && !NetworkUtils.isNetworkAvailable(context)) {
                 Toast.makeText(context, context.getString(R.string.generic_no_network), Toast.LENGTH_SHORT).show()
                 return

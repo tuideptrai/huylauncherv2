@@ -28,6 +28,9 @@ val getBuildType = {
 }
 
 val nameId = "com.movtery.zalithlauncher"
+// Unique installable app id so HUYLAUNCHER never clashes with (or overwrites) ZalithLauncher
+val huyAppId = "com.huy.huylauncher"
+val huyUpdateRepo = project.findProperty("huy_github_repo") as? String ?: "huydeptrai/huylauncher-beta"
 val generatedZalithDir = file("$buildDir/generated/source/zalith/java")
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
 val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
@@ -69,17 +72,18 @@ android {
     }
 
     defaultConfig {
-        applicationId = nameId
+        applicationId = huyAppId
         minSdk = 26
         targetSdk = 34
         versionCode = launcherVersionCode
         versionName = launcherVersionName
         multiDexEnabled = true //important
         manifestPlaceholders["launcher_name"] = launcherAPPName
+        buildConfigField("String", "UPDATE_REPO", "\"$huyUpdateRepo\"")
     }
 
     buildTypes {
-        val storageProviderId = "$nameId.storage_provider"
+        val storageProviderId = "$huyAppId.storage_provider"
 
         getByName("debug") {
             applicationIdSuffix = ".debug"

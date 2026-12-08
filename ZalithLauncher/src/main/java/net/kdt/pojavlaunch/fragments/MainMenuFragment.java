@@ -24,6 +24,7 @@ import com.movtery.zalithlauncher.setting.AllSettings;
 import com.movtery.zalithlauncher.event.single.AccountUpdateEvent;
 import com.movtery.zalithlauncher.event.single.LaunchGameEvent;
 import com.movtery.zalithlauncher.event.single.RefreshVersionsEvent;
+import com.movtery.zalithlauncher.feature.update.HuyUpdateChecker;
 import com.movtery.zalithlauncher.feature.version.Version;
 import com.movtery.zalithlauncher.feature.version.utils.VersionIconUtils;
 import com.movtery.zalithlauncher.feature.version.VersionInfo;
@@ -33,6 +34,7 @@ import com.movtery.zalithlauncher.ui.fragment.AboutFragment;
 import com.movtery.zalithlauncher.ui.fragment.ControlButtonFragment;
 import com.movtery.zalithlauncher.ui.fragment.FilesFragment;
 import com.movtery.zalithlauncher.ui.fragment.FragmentWithAnim;
+import com.movtery.zalithlauncher.ui.fragment.ModsFragment;
 import com.movtery.zalithlauncher.ui.fragment.VersionManagerFragment;
 import com.movtery.zalithlauncher.ui.fragment.VersionsListFragment;
 import com.movtery.zalithlauncher.ui.subassembly.account.AccountViewWrapper;
@@ -47,6 +49,7 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.io.File;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -122,6 +125,8 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.huyTip.setOnClickListener(v -> showRandomTip());
         refreshStats();
         setupRamSlider();
+        setupModManager();
+        setupUpdateBanner();
         binding.huyFooter.setText(getString(R.string.huy_footer_format, BuildConfig.VERSION_NAME));
 
         binding.versionName.setSelected(true);
@@ -142,6 +147,35 @@ public class MainMenuFragment extends FragmentWithAnim {
         else if (hour >= 18 && hour < 23) res = R.string.huy_greeting_evening;
         else res = R.string.huy_greeting_night;
         binding.huyGreeting.setText(res);
+    }
+
+    private void setupModManager() {
+        binding.huyModsButton.setOnClickListener(v -> {
+            if (isTaskRunning()) {
+                ViewAnimUtils.setViewAnim(binding.huyModsButton, Animations.Shake);
+                TaskExecutors.runInUIThread(() -> Toast.makeText(requireContext(), R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show());
+                return;
+            }
+            Version version = VersionsManager.INSTANCE.getCurrentVersion();
+            if (version == null) {
+                Toast.makeText(requireContext(), R.string.version_manager_no_installed_version, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            File modsDir = new File(version.getGameDir(), "mods");
+            if (!modsDir.exists()) modsDir.mkdirs();
+            Bundle bundle = new Bundle();
+            bundle.putString(ModsFragment.BUNDLE_ROOT_PATH, modsDir.getAbsolutePath());
+            ZHTools.swapFragmentWithAnim(this, ModsFragment.class, ModsFragment.TAG, bundle);
+        });
+    }
+
+    private void setupUpdateBanner() {
+        HuyUpdateChecker.check(requireContext(), false, info -> TaskExecutors.runInUIThread(() -> {
+            if (binding == null || !isAdded()) return;
+            binding.huyUpdateBanner.setText(getString(R.string.huy_update_banner_format, info.getTag()));
+            binding.huyUpdateBanner.setVisibility(View.VISIBLE);
+            binding.huyUpdateBanner.setOnClickListener(v -> HuyUpdateChecker.openRelease(requireContext(), info));
+        }));
     }
 
     private void setupRamSlider() {
